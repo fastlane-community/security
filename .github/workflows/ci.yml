@@ -27,6 +27,11 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     name: "Test on ${{ matrix.os }} (Ruby ${{ matrix.ruby-version }})"
+    # A Ruby preview can fail without failing the run
+    continue-on-error: ${{ matrix.preview == true }}
+    env:
+      # Keep the Ruby's own Bundler on the preview: the 2.7.2 in Gemfile.lock fails on 4.1
+      BUNDLE_VERSION: ${{ matrix.preview && 'system' || 'lockfile' }}
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +48,10 @@ jobs:
           # dependent. The arm64 runners above are all Apple silicon.
           - os: 'macos-15-intel'
             ruby-version: '3.4'
+          # The next Ruby, before its release
+          - os: 'macos-26'
+            ruby-version: '4.1.0-preview2'
+            preview: true
 
     steps:
       - uses: actions/checkout@v7
