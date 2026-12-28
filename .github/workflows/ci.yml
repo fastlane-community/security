@@ -27,12 +27,15 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     name: "Test on ${{ matrix.os }} (Ruby ${{ matrix.ruby-version }})"
+    env:
+      # Keep the Ruby's own Bundler on 4.1: the 2.7.2 in Gemfile.lock fails there
+      BUNDLE_VERSION: ${{ matrix.ruby-version == '4.1' && 'system' || 'lockfile' }}
     strategy:
       fail-fast: false
       matrix:
         # Every Ruby we support, against one pinned macOS.
         os: ['macos-26']
-        ruby-version: ['4.0', '3.4', '3.3', '3.2']
+        ruby-version: ['4.1', '4.0', '3.4', '3.3', '3.2']
         include:
           # Every macOS we can reach, against one Ruby. `macos-26` is covered
           # above. Pinned rather than `macos-latest`, which moves without
